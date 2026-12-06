@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jcode를 알리바바 token-plan으로 돌리기 — 5개의 함정</title>
+<meta name="description" content="Rust 코딩 에이전트 jcode를 기존 알리바바 클라우드 Model Studio token-plan 키에 붙이는 실전 기록. 설치 2커맨드, TUI OAuth 하이재킹, auth-test 프로브 버그, conhost CSI-u 누수, 그리고 증거로만 판정하는 검증.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="jcode를 알리바바 token-plan으로 돌리기 — 5개의 함정">
+<meta property="og:description" content="커맨드 두 개로 끝나야 할 연결이 왜 반나절 걸렸나. 실측 근거와 함께.">
+<meta property="og:image" content="https://raw.githubusercontent.com/sovit79/jcode-alibaba-token-plan/main/docs/images/banner.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --bg:#0a1020; --bg2:#0d1729; --card:#111c31; --line:#24365a;
+    --fg:#e6edf7; --dim:#a8bdd8; --amber:#f59e0b; --cyan:#22d3ee; --rose:#fda4af; --green:#4ade80;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(1000px 600px at 15% -10%, #12203a 0%, transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, #1a1206 0%, transparent 55%),
+      var(--bg);
+    color:var(--fg);
+    font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Segoe UI',Roboto,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    font-size:17px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 22px 90px}
+  header.hero{padding:44px 0 8px}
+  .eyebrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-family:var(--mono);font-size:12px;color:var(--dim);margin-bottom:18px}
+  .tag{border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .tag.amber{border-color:#7a4b07;color:#fbbf24}
+  h1{font-size:clamp(28px,4.4vw,44px);line-height:1.22;letter-spacing:-.02em;margin:0 0 14px;font-weight:800}
+  .sub{color:var(--dim);font-size:18px;margin:0 0 26px}
+  .banner{width:100%;border-radius:18px;border:1px solid var(--line);display:block;margin:8px 0 34px}
+  h2{font-size:clamp(21px,2.6vw,27px);margin:52px 0 14px;letter-spacing:-.01em;font-weight:750}
+  h3{font-size:19px;margin:32px 0 10px;color:var(--cyan)}
+  p{margin:0 0 14px}
+  a{color:var(--cyan);text-decoration:none;border-bottom:1px solid #164e63}
+  a:hover{border-bottom-color:var(--cyan)}
+  code{font-family:var(--mono);font-size:.88em;background:#16233a;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#fbbf24}
+  pre{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+  pre code{background:none;border:none;padding:0;color:var(--fg)}
+  img.shot{width:100%;border-radius:14px;border:1px solid var(--line);margin:14px 0 6px}
+  figcaption{font-size:13px;color:var(--dim);margin-bottom:20px;font-family:var(--mono)}
+  table{width:100%;border-collapse:collapse;margin:16px 0 22px;font-size:15px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--bg2);color:var(--dim);font-weight:650}
+  td code{white-space:nowrap}
+  .ok{color:var(--green);font-weight:700}
+  .no{color:var(--rose);font-weight:700}
+  .callout{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:10px;padding:14px 18px;margin:20px 0}
+  .callout.rose{border-left-color:var(--rose)}
+  footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">
+    <span class="tag amber">jcode v1.4.0</span>
+    <span class="tag">Alibaba Cloud · token-plan</span>
+    <span class="tag">Windows 11</span>
+    <span>2026-12-06</span>
+  </div>
+  <h1>jcode를 알리바바 token-plan으로 돌리기 — 5개의 함정</h1>
+  <p class="sub">"설치하고 지금 쓰는 LLM 붙여줘" 한 줄이 반나절이 된 이유. 커맨드 두 개로 끝날 일이
+  TUI의 OAuth 자동 가져오기, 프로브 버그, 레거시 콘솔의 키보드 프로토콜 누수에 발목 잡혔다.
+  전부 실측으로 정리한다.</p>
+</header>
+
+<img class="banner" src="images/banner.png" alt="jcode → Alibaba token-plan 배너">
+
+<h2>왜 jcode인가</h2>
+<p><a href="https://github.com/1jehuang/jcode">jcode</a>는 Rust로 작성된 코딩 에이전트 하네스다.
+세션당 RAM 3.3MB(추가 세션 기준), 첫 입력까지 19ms — Claude Code나 Codex CLI가 세션 하나에
+200~400MB 먹고 첫 타이핑 반응 수 초씩인 것과 비교되면 체감이 완전히 다르다. 스웜(다중 에이전트)
+을 여러 개 띄우는 전제라면 이쪽이 답에 가깝다.</p>
+<p>중요한 건 <b>구독 종속이 아니라는 점</b>. claude/codex OAuth도 받지만,
+<code>jcode provider add</code>로 임의 OpenAI-호환 엔드포인트를 named profile로 등록할 수 있다.
+우리한테는 이미 Hermes가 쓰고 있는 알리바바 Model Studio <b>token-plan</b> 키
+(<code>https://token-plan.&lt;region&gt;.maas.aliyuncs.com/compatible-mode/v1</code>)가 그 엔드포인트다.</p>
+
+<h2>연결 — 커맨드 두 개</h2>
+<pre><code># 키는 표준입력으로만 (argv·히스토리 노출 없음)
+printf '%s' "$KEY" | jcode provider add token-plan `
+  --base-url https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1 `
+  --model qwen3.8-flash --api-key-stdin --set-default
+
+# 판정은 왕복으로
+jcode --provider-profile token-plan run 'Reply exactly ROUTE_OK'</code></pre>
+<p>profile은 <code>~/.jcode/config.toml</code>의 <code>[providers.token-plan]</code>,
+키 파일은 <code>%APPDATA%\jcode\provider-token-plan.env</code>에 놓인다. 저장소에 키는 없다.
+이 키 하나로 <code>/models</code> 실제 응답 기준 23종(텍스트 생성 12종)이 열린다 —
+<code>qwen3.8-max</code>, <code>deepseek-v4-pro</code>, <code>glm-5.4</code> 등.</p>
+
+<figure>
+  <img class="shot" src="images/model-flow.png" alt="요청 경로 다이어그램">
+  <figcaption>jcode 클라이언트 → config.toml 프로필 해석 → Bearer 요청 → token-plan 라우터 → 모델</figcaption>
+</figure>
+
+<h2>함정 5개 — 하나씩 걸린 순서대로</h2>
+
+<h3>1. TUI가 죽은 oauth:claude를 선점한다</h3>
+<p>CLI <code>run</code>은 성공했는데 TUI에서 <code>hi</code> 한 줄에
+<b>"No tokens/providers left"</b>. 원인은 첫 TUI 실행의 자동 가져오기: jcode는
+<code>~/.claude</code>, <code>~/.codex</code>, <code>~/.gemini</code>, Cursor의 자격증명을
+불러와 계정 라우터를 구성하고, <b>구독 OAuth를 API 프로필보다 우선</b> 태운다. 이 머신의
+claude OAuth는 refresh token이 거부된 죽은 놈이었으니 기본 루트가 통째로 막힌 것.</p>
+<div class="callout">
+회피: TUI도 <code>jcode --provider-profile token-plan</code>으로 띄우기.
+이미 걸렸으면 <code>/model</code>에서 token-plan 선택(유지됨). 라우터가 still 주저하면 §5.</div>
+
+<h3>2. <code>jcode auth-test</code>의 401은 프로필이 아니라 프로브 버그</h3>
+<p>v1.4.0의 smoke 테스트가 <code>/models</code>를 부르면서 <i>Authorization 헤더를 빼먹는다</i>
+("Missing bearer authentication in header"). 같은 키로 curl 직접 호출은 200,
+<code>jcode run</code>은 정상. <b>판정 기준을 auth-test로 잡으면 되는 일도 안 된다.</b>
+왕복 응답 + <code>[Tokens]</code> 줄로 판정할 것.</p>
+
+<h3>3. 레거시 콘솔이 입력을 오염시킨다</h3>
+<p>PowerShell 기본 창(conhost)에서 타이핑이 <code>hi[104;1:3u[105;1:3u</code>로 표시됐다.
+104/105는 <code>h</code>/<code>i</code>의 코드포인트, <code>;1:3u</code>는 키 <i>릴리즈</i>
+이벤트 — jcode가 요구하는 확장 CSI-u 키보드 프로토콜을 conhost가 소모하지 못하고
+리터널로 흘려보낸 것. 헤더 이모지가 <code>??</code>로 깨진 것도 같은 뿌리(cp949)다.
+설정 고칠 것 없고 <b>Windows Terminal이나 Alacritty</b> 쓰면 끝.</p>
+
+<h3>4. PATH는 새 창에만 반영</h3>
+<p>인스톨러가 사용자 PATH에 <code>%LOCALAPPDATA%\jcode\bin</code>을 넣지만 이미 열린 창은
+옛 환경변수를 물고 있다. <code>'jcode' 용어가 … 인식되지 않습니다</code> → 창을 새로 열거나
+<code>$env:Path += ";$env:LOCALAPPDATA\jcode\bin"</code>.</p>
+
+<h3>5. 검증 캐시 한 번 오염되면 라우터가 영구 불신</h3>
+<p><code>~/.jcode/auth-validation.json</code>은 프로바이더별 통과/실패를 캐시한다.
+실험 중 <code>OPENAI_COMPAT_API_KEY</code>를 export한 채 auth-test를 돌렸더니 이 변수가
+프로필 키 해석을 덮어쓰면서 token-plan이 <code>success:false</code>로 오염 등록됐다.
+ 정리: 캐시 2종 삭제 → <code>jcode server stop --force</code> → <code>run</code> 한 발로
+재시딩. 교훈: <b>jcode 옆에서 provider 계열 env 변수를 만지지 말 것.</b></p>
+
+<h2>검증 — 증거 표</h2>
+<table>
+  <tr><th>증거</th><th>통과 조건</th><th>실측 (2026-12-06)</th></tr>
+  <tr><td><code>GET /models</code> (curl 직접)</td><td>HTTP 200</td><td class="ok">200 · 23 모델</td></tr>
+  <tr><td>flash 왕복</td><td>응답 + <code>[Tokens]</code></td><td class="ok"><code>연결 확인되었습니다.</code> · cache_read 11264</td></tr>
+  <tr><td><code>-m qwen3.8-max</code> 왕복</td><td>센티널 정확 일치</td><td class="ok"><code>MAX_MODEL_ALIVE</code></td></tr>
+  <tr><td>라우터 해석</td><td><code>resolved_provider</code></td><td class="ok"><code>token-plan</code> / <code>qwen3.8-flash</code></td></tr>
+  <tr><td><code>auth-test</code></td><td>— (판정 제외)</td><td class="no">401 spurious — §2</td></tr>
+</table>
+
+<figure>
+  <img class="shot" src="images/terminal-run.png" alt="실제 왕복 터미널 캡처">
+  <figcaption>실제 실행 트랜스크립트 (사고 라인만 병합 표시, 응답·수치는 원본)</figcaption>
+</figure>
+
+<h2>써보기</h2>
+<pre><code>irm https://raw.githubusercontent.com/sovit79/jcode-alibaba-token-plan/main/install.ps1 | iex</code></pre>
+<p>설치 감지 → 키 숨력 입력(SecureString) → profile 등록(stdin) → 왕복 검증까지 자동.
+AI에게 맡기려면 레포의 <a href="https://github.com/sovit79/jcode-alibaba-token-plan/blob/main/AI-INSTALL.md">AI-INSTALL.md</a>를 던지면 된다.
+macOS/Linux는 <code>install.sh</code>.</p>
+
+<div class="callout rose">
+한 줄 요약: <b>연결 자체는 2커맨드, 나머지 90%는 하네스의 기본값과 터미널과의 싸움.</b>
+판정은 항상 왕복 응답으로.</div>
+
+<footer>
+  <p>저장소: <a href="https://github.com/sovit79/jcode-alibaba-token-plan">sovit79/jcode-alibaba-token-plan</a>
+  · 관련: <a href="https://github.com/sovit79/lazzy-anthropic-alibaba">lazzy-anthropic-alibaba</a>,
+  <a href="https://github.com/sovit79/jcode-termux">jcode-termux</a> · MIT · 토큰-플랜 약관 준수는 사용자 책임</p>
+</footer>
+
+</div>
+</body>
+</html>
