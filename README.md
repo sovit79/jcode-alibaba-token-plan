@@ -18,6 +18,9 @@ jcode --provider-profile token-plan run 'hello'
 첫 명령에 키를 표준입력으로 흘려보내면(화면·히스토리 노출 없음) jcode가
 `~/.jcode/config.toml` 프로필과 키 파일을 만든다. 두 번째가 실전 검증이다.
 
+📝 배경 설명 글: **https://sovit79.github.io/jcode-alibaba-token-plan/** (5함정 실측 기록) ·
+[markdown 원본은 README §함정 5개]
+
 ![실제 실행 — qwen3.8-max 왕복](docs/images/terminal-run.png)
 
 이 저장소는 한 대의 Windows PC에서 실제로 검증한 절차와, 걸렸던 함정 다섯 개만 담는다.
