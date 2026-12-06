@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#0A1628;overflow:hidden;width:1600px;height:914px}
+svg{display:block}</style></head><body>
+<svg width="1600" height="914" viewBox="0 0 1600 914" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <filter id="glowO" x="-60%" y="-60%" width="220%" height="220%">
+   <feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glowC" x="-60%" y="-60%" width="220%" height="220%">
+   <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="pipe" x1="0" y1="0" x2="1" y2="0">
+   <stop offset="0" stop-color="#B35A00"/><stop offset=".5" stop-color="#FFB347"/><stop offset="1" stop-color="#B35A00"/>
+  </linearGradient>
+ </defs>
+ <rect width="1600" height="914" fill="#0A1628"/>
+ <!-- left: terminal window -->
+ <g>
+  <rect x="150" y="270" width="380" height="380" rx="18" fill="#101E33" stroke="#2A3A55" stroke-width="3"/>
+  <rect x="150" y="270" width="380" height="52" rx="18" fill="#16233A"/>
+  <rect x="150" y="304" width="380" height="18" fill="#16233A"/>
+  <circle cx="185" cy="296" r="9" fill="#FF8C1A"/><circle cx="215" cy="296" r="9" fill="#8899AA"/><circle cx="245" cy="296" r="9" fill="#2EC4D6"/>
+  <!-- prompt -->
+  <text x="180" y="380" font-family="Consolas,monospace" font-size="30" fill="#2EC4D6">$</text>
+  <rect x="205" y="360" width="150" height="20" rx="4" fill="#3A4A63"/>
+  <!-- output skeleton -->
+  <rect x="180" y="420" width="290" height="14" rx="4" fill="#24344E"/>
+  <rect x="180" y="450" width="240" height="14" rx="4" fill="#24344E"/>
+  <rect x="180" y="480" width="310" height="14" rx="4" fill="#24344E"/>
+  <rect x="180" y="522" width="120" height="14" rx="4" fill="#2b4a45"/>
+  <rect x="315" y="522" width="180" height="14" rx="4" fill="#24344E"/>
+  <rect x="180" y="560" width="80" height="24" rx="4" fill="#1c3350"/>
+  <rect x="270" y="560" width="60" height="24" rx="4" fill="#1c3350"/>
+  <!-- cursor -->
+  <rect x="180" y="608" width="18" height="26" fill="#FF8C1A" opacity=".9"/>
+ </g>
+ <!-- left circuit stubs -->
+ <path d="M60 340 H110 L150 380" stroke="#2EC4D6" stroke-width="3" fill="none" opacity=".7"/>
+ <circle cx="56" cy="336" r="6" fill="none" stroke="#2EC4D6" stroke-width="3" opacity=".7"/>
+ <path d="M70 600 H120 L150 570" stroke="#FF8C1A" stroke-width="3" fill="none" opacity=".7"/>
+ <circle cx="66" cy="604" r="6" fill="none" stroke="#FF8C1A" stroke-width="3" opacity=".7"/>
+ <!-- center: glowing pipe from terminal to cloud -->
+ <rect x="530" y="446" width="540" height="22" rx="11" fill="url(#pipe)" filter="url(#glowO)"/>
+ <rect x="512" y="436" width="34" height="42" rx="8" fill="#FF8C1A"/>
+ <rect x="1054" y="436" width="34" height="42" rx="8" fill="#FF8C1A"/>
+ <!-- key chip on pipe -->
+ <g filter="url(#glowO)">
+  <path d="M800 400 l0 -44 a34 34 0 1 1 34 34 l-14 14 l-20 20 z" fill="#0A1628" stroke="#FF8C1A" stroke-width="5"/>
+ </g>
+ <rect x="742" y="470" width="120" height="70" rx="14" fill="#0F2038" stroke="#2EC4D6" stroke-width="4" filter="url(#glowC)"/>
+ <rect x="766" y="492" width="72" height="8" rx="4" fill="#2EC4D6" opacity=".85"/>
+ <rect x="766" y="510" width="52" height="8" rx="4" fill="#2EC4D6" opacity=".55"/>
+ <!-- right: cloud -->
+ <g fill="none" stroke="#3A5A8A" stroke-width="5">
+  <path d="M1180 330 a70 70 0 0 1 130 -34 a60 60 0 0 1 104 26 a52 52 0 0 1 40 78 l-320 0 a56 56 0 0 1 46 -70 z" fill="#101E33" opacity=".95"/>
+ </g>
+ <path d="M1240 320 h150 M1225 350 h180" stroke="#FF8C1A" stroke-width="6" opacity=".8" filter="url(#glowO)"/>
+ <!-- right: isometric server racks -->
+ <g>
+  <path d="M1180 560 l90 -46 l160 0 l-90 46 z" fill="#16233A" stroke="#2E4A6F" stroke-width="3"/>
+  <path d="M1180 560 l0 120 l160 0 l0 -120" fill="#13253F" stroke="#2E4A6F" stroke-width="3"/>
+  <path d="M1340 560 l0 120 l90 -46 l0 -120 z" fill="#0F1D31" stroke="#2E4A6F" stroke-width="3"/>
+  <rect x="1200" y="586" width="120" height="16" rx="3" fill="#1B3050" stroke="#2E4A6F"/>
+  <rect x="1200" y="614" width="120" height="16" rx="3" fill="#1B3050" stroke="#2E4A6F"/>
+  <rect x="1200" y="642" width="120" height="16" rx="3" fill="#1B3050" stroke="#2E4A6F"/>
+  <circle cx="1304" cy="594" r="4" fill="#2EC4D6"/><circle cx="1290" cy="594" r="4" fill="#FF8C1A"/>
+  <circle cx="1304" cy="622" r="4" fill="#E8E8E8"/><circle cx="1290" cy="622" r="4" fill="#2EC4D6"/>
+  <circle cx="1304" cy="650" r="4" fill="#FF8C1A"/>
+ </g>
+ <g>
+  <path d="M1380 500 l70 -36 l130 0 l-70 36 z" fill="#16233A" stroke="#2E4A6F" stroke-width="3"/>
+  <path d="M1380 500 l0 96 l130 0 l0 -96" fill="#13253F" stroke="#2E4A6F" stroke-width="3"/>
+  <path d="M1510 500 l0 96 l70 -36 l0 -96 z" fill="#0F1D31" stroke="#2E4A6F" stroke-width="3"/>
+  <rect x="1396" y="520" width="98" height="13" rx="3" fill="#1B3050" stroke="#2E4A6F"/>
+  <rect x="1396" y="544" width="98" height="13" rx="3" fill="#1B3050" stroke="#2E4A6F"/>
+  <rect x="1396" y="568" width="98" height="13" rx="3" fill="#1B3050" stroke="#2E4A6F"/>
+  <circle cx="1478" cy="526" r="3.5" fill="#2EC4D6"/><circle cx="1466" cy="526" r="3.5" fill="#FF8C1A"/>
+  <circle cx="1478" cy="550" r="3.5" fill="#FF8C1A"/><circle cx="1478" cy="574" r="3.5" fill="#E8E8E8"/>
+ </g>
+ <!-- right circuit stubs -->
+ <path d="M1450 250 L1500 250 L1540 210 H1580" stroke="#FF8C1A" stroke-width="3" fill="none" opacity=".7"/>
+ <circle cx="1586" cy="210" r="6" fill="none" stroke="#FF8C1A" stroke-width="3" opacity=".7"/>
+ <path d="M1560 640 L1590 640" stroke="#2EC4D6" stroke-width="3" opacity=".7"/>
+ <circle cx="1596" cy="640" r="6" fill="none" stroke="#2EC4D6" stroke-width="3" opacity=".7"/>
+ <path d="M1520 700 L1560 740" stroke="#FF8C1A" stroke-width="3" opacity=".6"/>
+ <circle cx="1565" cy="745" r="6" fill="none" stroke="#FF8C1A" stroke-width="3" opacity=".6"/>
+ <!-- data packets on pipe -->
+ <rect x="640" y="450" width="26" height="14" rx="4" fill="#FFE1B3" filter="url(#glowO)"/>
+ <rect x="960" y="450" width="26" height="14" rx="4" fill="#FFE1B3" filter="url(#glowO)"/>
+</svg></body></html>
